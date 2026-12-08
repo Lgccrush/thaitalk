@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0a84ff"/>
+  <rect x="64" y="104" width="250" height="180" rx="40" fill="#fff"/>
+  <path d="M120 284 L104 340 L170 284 Z" fill="#fff"/>
+  <text x="189" y="222" font-family="PingFang SC, Helvetica, sans-serif" font-size="110" font-weight="700" fill="#0a84ff" text-anchor="middle">中</text>
+  <rect x="198" y="228" width="250" height="180" rx="40" fill="#ffd60a"/>
+  <path d="M392 408 L408 464 L342 408 Z" fill="#ffd60a"/>
+  <text x="323" y="350" font-family="Thonburi, Helvetica, sans-serif" font-size="110" font-weight="700" fill="#1d1d1f" text-anchor="middle">ไท</text>
+</svg>

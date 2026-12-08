@@ -1,0 +1,23 @@
+name: ThaiTalk
+options:
+  bundleIdPrefix: com.lee
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  ThaiTalk:
+    type: application
+    platform: iOS
+    sources: [ThaiTalk]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lee.ThaiTalk
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: 泰语代聊
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: 需要使用麦克风听你和店员说话，由 AI 帮你用泰语沟通。
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
