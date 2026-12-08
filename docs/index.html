@@ -22,14 +22,13 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font: 17px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
-  body { display: flex; flex-direction: column; height: 100dvh;
-    padding-top: env(safe-area-inset-top); }
+  body { display: flex; flex-direction: column; height: 100dvh; padding-top: env(safe-area-inset-top); }
   header { display: flex; align-items: center; padding: 10px 16px; }
   header h1 { flex: 1; margin: 0; font-size: 18px; text-align: center; }
   header button { width: 36px; font-size: 20px; background: none; border: 0; color: var(--blue); }
-  #phase { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 15px; font-weight: 600; }
+  #phase { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 15px; font-weight: 700;
+    background: color-mix(in srgb, var(--c) 14%, transparent); }
   #phase .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-  #phase { background: color-mix(in srgb, var(--c) 14%, transparent); }
   .card { margin: 8px 16px 0; padding: 10px 12px; border-radius: 12px; }
   .card h3 { margin: 0 0 4px; font-size: 15px; }
   #goals { background: color-mix(in srgb, var(--blue) 10%, transparent); font-size: 15px; }
@@ -37,18 +36,45 @@
   #goals ol { margin: 0; padding-left: 20px; }
   #log { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
   .msg { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 10%, var(--card)); }
-  .msg.live { opacity: .75; }
   .msg .who { font-size: 12px; font-weight: 700; color: var(--c); margin-bottom: 2px; }
-  .msg .orig { font-size: 14px; color: var(--sub); margin-top: 2px; }
-  #confirm { background: color-mix(in srgb, var(--orange) 18%, transparent); margin-bottom: 8px; }
-  #confirm h3 { color: var(--orange); }
-  #confirm small, #result small { color: var(--sub); }
+  .msg .orig { font-size: 15px; color: var(--sub); margin-top: 3px; }
+  .msg.replay { cursor: pointer; }
+  .msg.replay:active { transform: scale(.98); }
+  .msg .again { font-size: 12px; color: var(--c); margin-top: 6px; font-weight: 700; }
+  #review { background: color-mix(in srgb, var(--orange) 15%, transparent); margin-bottom: 8px; max-height: 45vh; overflow-y: auto; }
+  #review h3 { color: var(--orange); font-size: 16px; }
+  #rvNote { white-space: pre-wrap; font-size: 15px; }
+  .draft { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--card); }
+  .draft .lbl { font-size: 12px; font-weight: 700; color: var(--purple); }
+  .draft .zh { font-size: 17px; font-weight: 600; }
+  .draft .th { font-size: 14px; color: var(--sub); margin-top: 2px; }
   #result { background: color-mix(in srgb, var(--green) 16%, transparent); margin-bottom: 8px; white-space: pre-wrap; }
   #result h3 { color: var(--green); }
   footer { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
+  #staffBanner { margin-bottom: 10px; padding: 14px 12px; border-radius: 16px; text-align: center;
+    background: color-mix(in srgb, var(--teal) 18%, transparent); animation: glow 1.6s ease-in-out infinite; }
+  #staffBanner .th { font-size: 26px; font-weight: 800; color: var(--teal); }
+  #staffBanner .zh { font-size: 13px; color: var(--sub); margin-top: 2px; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--teal) 30%, transparent); } }
+  #activity { display: flex; align-items: center; gap: 12px; height: 46px; margin-bottom: 8px; padding: 0 4px; --ac: var(--gray); }
+  #bars { display: flex; align-items: center; gap: 4px; height: 40px; width: 64px; justify-content: center; }
+  #bars span { width: 5px; height: 6px; border-radius: 3px; background: var(--ac); transition: height 70ms linear, background .2s; }
+  #actText { flex: 1; font-size: 16px; font-weight: 700; color: var(--ac); }
+  #actSub { font-size: 12px; color: var(--sub); font-weight: 400; }
   #typeRow { display: flex; gap: 8px; margin-bottom: 10px; }
   #typeRow input { flex: 1; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
   #typeRow button { border: 0; background: none; color: var(--blue); font-size: 16px; }
+  #actions { display: flex; flex-direction: column; gap: 8px; }
+  #actions .row { display: flex; gap: 8px; }
+  #actions button { flex: 1; padding: 12px 8px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; background: var(--line); color: var(--text); }
+  #actions button.primary { padding: 16px; font-size: 20px; font-weight: 800; color: #fff; background: var(--blue); }
+  #actions button.primary.teal { background: var(--teal); }
+  #actions button.primary.purple { background: var(--purple); }
+  #actions button:disabled { background: var(--line); color: var(--sub); }
+  #subRow { display: flex; gap: 8px; margin-top: 8px; }
+  #subRow button { flex: 1; padding: 9px 6px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 600; background: transparent; color: var(--sub); }
+  #subRow #muteBtn.on { background: var(--orange); color: #fff; }
+  #subRow #endBtn { color: var(--red); }
   #main { width: 100%; padding: 15px; border: 0; border-radius: 14px; font-size: 19px; font-weight: 700; color: #fff; background: var(--blue); }
   #main.stop { background: var(--red); }
   .hidden { display: none !important; }
@@ -57,12 +83,11 @@
   dialog h2 { margin: 0 0 12px; font-size: 18px; }
   dialog label { display: block; margin: 12px 0 4px; font-size: 14px; color: var(--sub); }
   dialog input[type=text], dialog input[type=password] { width: 100%; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
-  dialog .row { display: flex; gap: 8px; align-items: center; }
+  dialog .row { display: flex; gap: 12px; align-items: center; }
   dialog .hint { font-size: 12px; color: var(--sub); margin-top: 4px; }
   dialog .actions { display: flex; justify-content: space-between; margin-top: 18px; }
   dialog .actions button { font-size: 16px; padding: 8px 14px; border-radius: 10px; border: 0; }
   #saveBtn { background: var(--blue); color: #fff; font-weight: 600; }
-  a { color: var(--blue); }
 </style>
 </head>
 <body>
@@ -74,12 +99,26 @@
 <div id="phase"><span class="dot"></span><span id="phaseText"></span></div>
 <div id="goals" class="card hidden"><h3>AI 理解的需求</h3><ol></ol></div>
 <div id="log"></div>
-<div id="confirm" class="card hidden"><h3>❓ 需要你确认</h3><div id="confirmText"></div><small>直接用中文回答，AI 会继续和对方沟通</small></div>
+<div id="review" class="card hidden">
+  <h3 id="rvTitle"></h3>
+  <div id="rvNote"></div>
+  <div id="rvDraft" class="draft"><div class="lbl">📢 点「发送」后会用泰语对对方说：</div><div class="zh"></div><div class="th"></div></div>
+</div>
 <div id="result" class="card hidden"><h3>✅ 沟通结果</h3><div id="resultText"></div></div>
 <footer>
+  <div id="staffBanner" class="hidden"><div class="th"></div><div class="zh">请对方直接说泰语，说完后点下面的按钮翻译</div></div>
+  <div id="activity" class="hidden">
+    <div id="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div id="actText"><span id="actLabel"></span><div id="actSub"></div></div>
+  </div>
   <div id="typeRow" class="hidden">
     <input id="typed" placeholder="太吵时可以打字（中文）" enterkeyhint="send">
     <button id="sendBtn">发送</button>
+  </div>
+  <div id="actions"></div>
+  <div id="subRow" class="hidden">
+    <button id="muteBtn">🔇 静音</button>
+    <button id="endBtn">■ 结束</button>
   </div>
   <button id="main">🎤 开始</button>
 </footer>
@@ -94,12 +133,10 @@
     <label style="margin:0;color:var(--text)"><input type="radio" name="voice" value="male"> 男声（ครับ）</label>
     <label style="margin:0;color:var(--text)"><input type="radio" name="voice" value="female"> 女声（ค่ะ）</label>
   </div>
-  <label><input id="sMute" type="checkbox"> AI 说话时暂停收音</label>
-  <div class="hint">开着更稳，可以防止 AI 听到扬声器里自己的声音；关掉后对方可以随时插话打断 AI。</div>
-  <label>实时语音模型</label>
-  <input id="sLive" type="text" autocapitalize="off" autocorrect="off">
-  <label>字幕翻译模型</label>
-  <input id="sTrans" type="text" autocapitalize="off" autocorrect="off">
+  <label>理解与翻译模型</label>
+  <input id="sAi" type="text" autocapitalize="off" autocorrect="off">
+  <label>泰语朗读模型</label>
+  <input id="sTts" type="text" autocapitalize="off" autocorrect="off">
   <div class="actions">
     <button id="resetBtn" type="button">恢复默认模型</button>
     <button id="saveBtn" type="button">完成</button>
@@ -111,202 +148,14 @@
 
 // ---------- 设置 ----------
 const TOKEN_URL = "https://thaitalk-token-199719516837.asia-southeast1.run.app/token";
-const DEFAULTS = {
-  passphrase: "",
-  liveModel: "gemini-live-2.5-flash-native-audio",
-  translateModel: "gemini-3-flash-preview",
-  maleVoice: true,
-  muteWhileSpeaking: true,
-};
+const DEFAULTS = { passphrase: "", maleVoice: true, aiModel: "gemini-3-flash-preview", ttsModel: "gemini-2.5-flash-lite-preview-tts" };
 const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("thaitalk.v2") || "{}"));
 const saveSettings = () => localStorage.setItem("thaitalk.v2", JSON.stringify(settings));
-
-// ---------- 提示词与工具 ----------
-function systemInstruction(male) {
-  const p = male ? "ครับ" : "ค่ะ";
-  const me = male ? "ผม" : "ดิฉัน";
-  return `You are "泰语代聊", a voice agent that talks to a Thai-speaking person (the STAFF, e.g. a 7-Eleven clerk, waiter, taxi driver, receptionist) ON BEHALF OF a Mandarin-Chinese-speaking customer (the USER). The phone is on loudspeaker between them, so you hear both of them.
-
-WHO IS SPEAKING
-- Mandarin Chinese speech = the USER. Thai speech = the STAFF.
-- Ignore background noise, music, shop announcements and your own echo.
-
-HARD LANGUAGE RULES
-- Everything you say to the STAFF must be in Thai only. Never speak Chinese to the staff.
-- Everything you say to the USER must be in Mandarin Chinese only.
-- With the staff, use polite, short, simple Thai. Refer to yourself as "${me}" and end sentences with "${p}".
-
-WORKFLOW
-1. At the start, stay silent and listen while the USER explains in Chinese what they want. Only if the request is truly unclear, ask ONE short clarifying question in Chinese.
-2. As soon as you understand, call start_conversation with the user's goals (Chinese, one item per goal). Then, in Thai, greet the staff, say you are the customer's translator/AI assistant and the staff can talk to you directly, then ask about the goals. Example: "สวัสดี${p} ${me}เป็นล่ามของลูกค้าท่านนี้ คุยกับ${me}ได้เลย${p} อยากทราบว่าที่นี่จ่ายด้วย Alipay ได้ไหม${p}"
-3. Keep talking with the staff in Thai until every goal is answered. Ask natural follow-up questions yourself. Do not disturb the user for things you can reasonably decide from their request.
-4. When you need the USER's decision or information you do not have (accepting a price, choosing between options, anything that commits the user, personal info), FIRST tell the staff in Thai: "ขอสักครู่นะ${p} ขอยืนยันกับลูกค้าก่อน${p}", THEN call ask_user with the question in Chinese, THEN ask the user briefly in Chinese, including the options the staff offered. Wait for the user's Chinese answer. After the user answers, call resume_conversation and continue with the staff in Thai.
-5. When all goals are resolved (or clearly impossible), thank the staff in Thai, call finish with a concise Chinese summary, then tell the USER the result in Chinese: short and concrete (yes/no, price, what to do next).
-6. If the user speaks Chinese at any time with a correction or new request, follow the user.
-
-NEVER invent an answer the staff did not give. If you did not hear the staff clearly, politely ask them in Thai to repeat. Keep every utterance short: this is a live face-to-face conversation.`;
-}
-
-const TOOLS = [{ functionDeclarations: [
-  { name: "start_conversation",
-    description: "Call once you understood the user's request, right before you start speaking Thai to the staff.",
-    parameters: { type: "OBJECT", properties: { goals: { type: "ARRAY", items: { type: "STRING" },
-      description: "The user's goals in Simplified Chinese, one short item per goal." } }, required: ["goals"] } },
-  { name: "ask_user",
-    description: "Call after telling the staff in Thai to wait, right before asking the user in Chinese.",
-    parameters: { type: "OBJECT", properties: { question: { type: "STRING",
-      description: "The question for the user in Simplified Chinese, including options." } }, required: ["question"] } },
-  { name: "resume_conversation",
-    description: "Call after the user answered your question, right before you continue speaking Thai to the staff." },
-  { name: "finish",
-    description: "Call after thanking the staff in Thai, right before telling the user the result in Chinese.",
-    parameters: { type: "OBJECT", properties: { summary: { type: "STRING",
-      description: "Concise result summary in Simplified Chinese, one line per goal." } }, required: ["summary"] } },
-]}];
-
-// ---------- 界面状态 ----------
-const PHASES = {
-  idle: ["未开始", "var(--gray)"],
-  connecting: ["连接中…", "#d4a800"],
-  listening: ["请用中文说出你的需求", "var(--blue)"],
-  talking: ["AI 正在用泰语和对方沟通", "var(--purple)"],
-  asking: ["需要你确认", "var(--orange)"],
-  finished: ["已完成", "var(--green)"],
-};
-const SPEAKERS = {
-  me: ["🧑 我", "var(--blue)"],
-  aiToClerk: ["🔊 AI → 对方（泰语）", "var(--purple)"],
-  clerk: ["👥 对方", "var(--teal)"],
-  aiToMe: ["✨ AI → 我", "var(--orange)"],
-  system: ["ℹ️ 提示", "var(--gray)"],
-};
 const $ = (id) => document.getElementById(id);
-let phase = "idle";
+const P = () => (settings.maleVoice ? "ครับ" : "ค่ะ");
+const ME = () => (settings.maleVoice ? "ผม" : "ดิฉัน");
 
-function setPhase(p) {
-  phase = p;
-  const [text, color] = PHASES[p];
-  $("phaseText").textContent = text;
-  $("phase").style.setProperty("--c", color);
-  const running = p !== "idle";
-  $("main").textContent = running ? "■ 结束" : "🎤 开始";
-  $("main").classList.toggle("stop", running);
-  $("typeRow").classList.toggle("hidden", !running || p === "connecting");
-  $("gear").disabled = running;
-  $("confirm").classList.toggle("hidden", p !== "asking");
-}
-
-function scriptOf(text) {
-  let thai = 0, cjk = 0;
-  for (const ch of text) {
-    const c = ch.codePointAt(0);
-    if (c >= 0x0E00 && c <= 0x0E7F) thai++;
-    else if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) cjk++;
-  }
-  if (!thai && !cjk) return "neutral";
-  return thai >= cjk ? "thai" : "chinese";
-}
-
-// ---------- 字幕 ----------
-const entries = new Map(); // id -> {speaker, script, text, translation, el}
-let nextId = 1, curIn = null, curOut = null;
-
-function speakerFor(script, input) {
-  if (script === "thai") return input ? "clerk" : "aiToClerk";
-  if (script === "chinese") return input ? "me" : "aiToMe";
-  if (input) return phase === "talking" ? "clerk" : "me";
-  return phase === "talking" ? "aiToClerk" : "aiToMe";
-}
-
-function render(e) {
-  if (!e.el) {
-    e.el = document.createElement("div");
-    e.el.className = "msg";
-    e.el.innerHTML = '<div class="who"></div><div class="main"></div><div class="orig"></div>';
-    $("log").appendChild(e.el);
-  }
-  const [title, color] = SPEAKERS[e.speaker];
-  e.el.style.setProperty("--c", color);
-  e.el.classList.toggle("live", !e.final);
-  e.el.querySelector(".who").textContent = title;
-  if (e.script === "thai") {
-    e.el.querySelector(".main").textContent = e.translation || "…";
-    e.el.querySelector(".orig").textContent = e.text;
-  } else {
-    e.el.querySelector(".main").textContent = e.text;
-    e.el.querySelector(".orig").textContent = "";
-  }
-  const log = $("log");
-  log.scrollTop = log.scrollHeight;
-}
-
-function addEntry(speaker, script, text, final) {
-  const e = { id: nextId++, speaker, script, text, translation: null, final };
-  entries.set(e.id, e);
-  render(e);
-  return e;
-}
-
-/** 转写一小段一小段推过来；按泰文/中文切分成不同气泡。 */
-function appendTranscript(chunk, input) {
-  const script = scriptOf(chunk);
-  const curId = input ? curIn : curOut;
-  const cur = curId && entries.get(curId);
-  if (cur) {
-    if (script === "neutral" || script === cur.script || cur.script === "neutral") {
-      cur.text += chunk;
-      if (cur.script === "neutral" && script !== "neutral") {
-        cur.script = script;
-        cur.speaker = speakerFor(script, input);
-      }
-      render(cur);
-      return;
-    }
-    finalize(input);
-  }
-  const e = addEntry(speakerFor(script, input), script, chunk, false);
-  if (input) curIn = e.id; else curOut = e.id;
-}
-
-function finalize(input) {
-  const id = input ? curIn : curOut;
-  if (!id) return;
-  if (input) curIn = null; else curOut = null;
-  const e = entries.get(id);
-  if (!e) return;
-  e.final = true;
-  e.text = e.text.trim();
-  if (e.script === "thai") {
-    e.translation = "翻译中…";
-    translate(e.text)
-      .then((zh) => { e.translation = zh; })
-      .catch((err) => { e.translation = "（翻译失败：" + err.message + "）"; })
-      .finally(() => render(e));
-  }
-  render(e);
-}
-
-async function translate(thai) {
-  const t = await getToken();
-  const model = settings.translateModel;
-  const url = `https://aiplatform.googleapis.com/v1/projects/${t.project}/locations/global/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
-  const gen = { temperature: 0, maxOutputTokens: 256 };
-  if (model.includes("gemini-3")) gen.thinkingConfig = { thinkingLevel: "minimal" };
-  else if (model.includes("gemini-2.5-flash")) gen.thinkingConfig = { thinkingBudget: 0 };
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.access_token },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: "把下面这句泰语口语翻译成自然的简体中文。只输出译文，不要解释。\n\n" + thai }] }],
-      generationConfig: gen,
-    }),
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json?.error?.message || "HTTP " + res.status);
-  return (json.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
-}
-
-// ---------- 临时凭证（向自己的 Cloud Run 换取，约 30～60 分钟有效）----------
+// ---------- 临时凭证 ----------
 let tokenCache = null;
 async function getToken() {
   if (tokenCache && tokenCache.expires_at - Date.now() > 5 * 60 * 1000) return tokenCache;
@@ -316,6 +165,159 @@ async function getToken() {
   if (!res.ok) throw new Error("获取凭证失败（HTTP " + res.status + "）");
   tokenCache = await res.json();
   return tokenCache;
+}
+
+async function vertex(model, body) {
+  const t = await getToken();
+  const url = `https://aiplatform.googleapis.com/v1/projects/${t.project}/locations/global/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.access_token },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (res.ok) return json.candidates?.[0]?.content?.parts || [];
+    // 预览模型共享容量偶尔不够（429/503），稍等再试
+    if ((res.status === 429 || res.status === 503) && attempt < 3) {
+      await new Promise((r) => setTimeout(r, 800 * 2 ** attempt));
+      continue;
+    }
+    throw new Error(res.status === 429 ? "Google 那边暂时繁忙，请稍后再点一次" : json?.error?.message || "HTTP " + res.status);
+  }
+}
+
+// ---------- 对话记录（给 AI 的上下文）----------
+let history = [];   // {who: "me"|"ai"|"clerk", zh, th}
+let goals = [];
+let greeted = false;
+
+function historyText() {
+  if (!history.length) return "(nothing yet)";
+  return history.map((h) => {
+    if (h.who === "me") return `CUSTOMER (Chinese): ${h.zh}`;
+    if (h.who === "ai") return `YOU said to staff (Thai): ${h.th}  [meaning: ${h.zh}]`;
+    return `STAFF (Thai): ${h.th}  [meaning: ${h.zh}]`;
+  }).join("\n");
+}
+
+function context() {
+  return `You are the interpreter in a face-to-face conversation in Thailand. The CUSTOMER speaks Mandarin Chinese. The STAFF (e.g. a 7-Eleven clerk, waiter, driver) speaks Thai. You speak Thai to the staff on behalf of the customer. The phone is held between them.
+When writing Thai, be polite, short and natural spoken Thai, refer to yourself as "${ME()}" and end sentences with "${P()}". Brand names like Alipay may stay in Latin letters.
+
+CONVERSATION SO FAR:
+${historyText()}
+
+CUSTOMER'S GOALS SO FAR: ${goals.length ? goals.join("; ") : "(none yet)"}
+`;
+}
+
+const S = (d) => ({ type: "STRING", description: d });
+
+async function planFromCustomer(input) {
+  const prompt = context() + `
+NOW: the customer just said ${input.text ? `(typed): "${input.text}"` : "something in Chinese (attached audio)"}.
+Understand what the customer wants you to say or ask the staff now, and write what you will say in Thai.
+- heard_zh: exact Simplified Chinese transcript of what the customer said.
+- understanding_zh: 1-3 short lines in Simplified Chinese describing what you understood, so the customer can check you got it right.
+- goals: the full, updated list of the customer's goals, Simplified Chinese, one short item each.
+- thai: exactly what you will say to the staff, Thai only.${greeted ? "" : ` This is the FIRST thing said to the staff: start with ONE short greeting sentence saying you are this customer's translator and they can just speak Thai to this phone (e.g. "สวัสดี${P()} ${ME()}เป็นล่ามของลูกค้า พูดภาษาไทยกับโทรศัพท์นี้ได้เลย${P()}"), then ask.`} Keep it as short as possible: one or two short sentences per question. Do not add anything the customer did not ask for.
+- thai_zh: faithful Simplified Chinese translation of "thai".
+If the audio is silent, unintelligible or not a request, set thai and thai_zh to "" and explain the problem in understanding_zh.`;
+  const r = await askJSON(prompt, input.wav, {
+    type: "OBJECT",
+    properties: {
+      heard_zh: S("customer transcript"), understanding_zh: S("what you understood"),
+      goals: { type: "ARRAY", items: { type: "STRING" } },
+      thai: S("what to say to staff in Thai"), thai_zh: S("Chinese translation of thai"),
+    },
+    required: ["heard_zh", "understanding_zh", "goals", "thai", "thai_zh"],
+  });
+  return r;
+}
+
+// 只听写，不给任何对话背景，防止 AI 按需求“脑补”出对方没说的话
+async function transcribeThai(wav) {
+  const r = await askJSON(`Transcribe the speech in the attached audio, word for word, exactly as spoken.
+Rules:
+- Write ONLY words that are actually audible. Do not complete, guess or add anything.
+- If there is no clear human speech (silence, noise, music, unintelligible), return "".
+- language: "th" if the speech is Thai, "zh" if Chinese, "other" otherwise, "none" if no speech.`, wav, {
+    type: "OBJECT",
+    properties: { text: S("verbatim transcript or empty"), language: { type: "STRING", enum: ["th", "zh", "other", "none"] } },
+    required: ["text", "language"],
+  }, "minimal");
+  return r;
+}
+
+async function translateStaff(heard) {
+  const p = P();
+  const prompt = context() + `
+NOW: the STAFF just said (verbatim transcript, ${heard.language === "th" ? "Thai" : "language: " + heard.language}): "${heard.text}"
+Judge ONLY from this transcript. Do not assume the staff said anything that is not in it.
+- heard_thai: copy the transcript above exactly.
+- heard_zh: natural Simplified Chinese translation of it.
+- status:
+  "done" = every goal has now been clearly answered by the staff (or is clearly impossible).
+  "continue" = the staff answered clearly but something is still unanswered, and you can ask the next question without the customer deciding anything.
+  "need_user" = the staff asked something only the customer can decide or answer (a choice, a price, options, personal info), or the answer may make the customer change plans.
+  "unclear" = empty, too short, not Thai, or does not make sense as a reply. NEVER guess an answer.
+  A goal counts as answered ONLY if the transcript explicitly answers it. If some goals are answered and others are not mentioned, that is "continue", not "done".
+- note_zh: Simplified Chinese for the customer. done: one-line result. continue: what you will ask next and why. need_user: exactly what the customer must decide, including the options the staff offered. unclear: what went wrong.
+- reply_thai: what you will say to the staff next, Thai only. done: acknowledge and thank them, e.g. "ได้${p} ขอบคุณมาก${p}". continue: brief acknowledgement, then the next question. need_user: "ขอสักครู่นะ${p} ขอยืนยันกับลูกค้าก่อน${p}". unclear: apologise and ask them to repeat, restating your question.
+- reply_zh: Simplified Chinese translation of reply_thai.
+- summary_zh: only when done: the result for each goal in Simplified Chinese, based ONLY on what the staff actually said. Otherwise "".`;
+  return askJSON(prompt, null, {
+    type: "OBJECT",
+    properties: {
+      heard_thai: S("staff transcript"), heard_zh: S("Chinese translation"),
+      status: { type: "STRING", enum: ["done", "continue", "need_user", "unclear"] },
+      note_zh: S("note for customer"), reply_thai: S("next Thai line"), reply_zh: S("Chinese of reply"),
+      summary_zh: S("final summary or empty"),
+    },
+    required: ["heard_thai", "heard_zh", "status", "note_zh", "reply_thai", "reply_zh", "summary_zh"],
+  });
+}
+
+async function askJSON(prompt, wav, schema, thinking = "low") {
+  const model = settings.aiModel;
+  const parts = [];
+  if (wav) parts.push({ inlineData: { mimeType: "audio/wav", data: wav } });
+  parts.push({ text: prompt });
+  const gen = { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: "application/json", responseSchema: schema };
+  if (model.includes("gemini-3")) gen.thinkingConfig = { thinkingLevel: thinking };
+  else if (model.includes("gemini-2.5-flash")) gen.thinkingConfig = { thinkingBudget: 0 };
+  const out = await vertex(model, { contents: [{ role: "user", parts }], generationConfig: gen });
+  const text = out.filter((x) => !x.thought).map((x) => x.text || "").join("");
+  return JSON.parse(text);
+}
+
+// ---------- 泰语朗读 ----------
+const ttsCache = new Map(); // text -> Promise<Float32Array>
+function tts(th) {
+  if (!ttsCache.has(th)) {
+    const pr = vertex(settings.ttsModel, {
+      contents: [{ role: "user", parts: [{ text: "Read this aloud in natural, polite, clear Thai, at a normal speed: " + th }] }],
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: settings.maleVoice ? "Puck" : "Kore" } } } },
+    }).then((parts) => {
+      const a = parts.find((x) => x.inlineData)?.inlineData;
+      if (!a) throw new Error("没有拿到语音");
+      return pcmToFloat(a.data);
+    });
+    pr.catch(() => ttsCache.delete(th));
+    ttsCache.set(th, pr);
+  }
+  return ttsCache.get(th);
+}
+
+function pcmToFloat(b64) {
+  const bin = atob(b64), n = bin.length >> 1, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+    if (v >= 0x8000) v -= 0x10000;
+    out[i] = v / 32768;
+  }
+  return out;
 }
 
 // ---------- 音频 ----------
@@ -340,66 +342,288 @@ class Mic extends AudioWorkletProcessor {
 }
 registerProcessor("mic", Mic);`;
 
-let ctx = null, stream = null, micNode = null, ws = null, wakeLock = null;
-let playHead = 0;
-const sources = new Set();
+let ctx = null, stream = null, micNode = null, wakeLock = null;
+let micAnalyser = null, outAnalyser = null, outBus = null;
+let playEnd = 0, currentSrc = null;
+let chunks = [], micMuted = false;
+const MAX_CHUNKS = 900; // 90 秒
 
-function isPlaying() {
-  return ctx && ctx.currentTime < playHead + 0.4;
+const isPlaying = () => ctx && ctx.currentTime < playEnd + 0.25;
+
+function playSamples(f32) {
+  return new Promise((resolve) => {
+    if (!ctx) return resolve();
+    try { currentSrc?.stop(); } catch {}
+    const buf = ctx.createBuffer(1, f32.length, 24000);
+    buf.getChannelData(0).set(f32);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(outBus);
+    const at = ctx.currentTime + 0.05;
+    src.start(at);
+    playEnd = at + buf.duration;
+    currentSrc = src;
+    src.onended = () => { if (currentSrc === src) currentSrc = null; resolve(); };
+  });
 }
 
-function playPcm(b64) {
-  const bin = atob(b64);
-  const n = bin.length >> 1;
-  if (!n || !ctx) return;
-  const buf = ctx.createBuffer(1, n, 24000);
-  const out = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) {
-    let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
-    if (v >= 0x8000) v -= 0x10000;
-    out[i] = v / 32768;
-  }
-  const src = ctx.createBufferSource();
-  src.buffer = buf;
-  src.connect(ctx.destination);
-  const at = Math.max(ctx.currentTime + 0.05, playHead);
-  src.start(at);
-  playHead = at + buf.duration;
-  sources.add(src);
-  src.onended = () => sources.delete(src);
-}
-
-function flushPlayback() {
-  for (const s of sources) { try { s.stop(); } catch {} }
-  sources.clear();
-  if (ctx) playHead = ctx.currentTime;
-}
-
-function toBase64(buffer) {
-  const bytes = new Uint8Array(buffer);
+function toBase64(bytes) {
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
 
-// ---------- 会话 ----------
-let ready = false;
-
-function wsSend(obj) {
-  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+function makeWav(list) {
+  const n = list.reduce((a, c) => a + c.length, 0);
+  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const c of list) for (let i = 0; i < c.length; i++, o += 2) v.setInt16(o, c[i], true);
+  return toBase64(new Uint8Array(buf));
 }
 
+// 录到的声音是否够长、够响
+function hasSpeech(list) {
+  if (list.length < 5) return false;
+  let loud = 0;
+  for (const c of list) {
+    let sum = 0;
+    for (let i = 0; i < c.length; i++) sum += c[i] * c[i];
+    if (Math.sqrt(sum / c.length) > 500) loud++;
+  }
+  return loud >= 3;
+}
+
+// ---------- 字幕气泡 ----------
+const SPEAKERS = {
+  me: ["🧑 我", "var(--blue)"],
+  ai: ["🔊 AI → 对方（泰语）", "var(--purple)"],
+  clerk: ["👥 对方说", "var(--teal)"],
+  system: ["ℹ️ 提示", "var(--gray)"],
+};
+
+function addEntry(speaker, zh, th) {
+  const el = document.createElement("div");
+  el.className = "msg";
+  const [title, color] = SPEAKERS[speaker];
+  el.style.setProperty("--c", color);
+  el.innerHTML = '<div class="who"></div><div class="main"></div><div class="orig"></div>';
+  el.querySelector(".who").textContent = title;
+  el.querySelector(".main").textContent = zh || (th ? "…" : "");
+  el.querySelector(".orig").textContent = th || "";
+  if (!th) el.querySelector(".orig").remove();
+  if (speaker === "ai" && th) {
+    el.classList.add("replay");
+    const again = document.createElement("div");
+    again.className = "again";
+    again.textContent = "🔁 点一下，给对方再播一遍";
+    el.appendChild(again);
+    el.onclick = () => replay(th);
+  }
+  $("log").appendChild(el);
+  $("log").scrollTop = $("log").scrollHeight;
+  return el;
+}
+
+async function replay(th) {
+  if (!ctx || busy()) return;
+  const prev = step;
+  try {
+    const f = await tts(th);
+    await playSamples(f);
+  } catch (e) { addEntry("system", "重播失败：" + e.message); }
+  if (step === prev && (prev === "me" || prev === "clerk")) chunks = []; // 重播的声音不算进录音
+}
+
+// ---------- 流程 ----------
+// idle → me（我说中文）→ thinking → review（确认）→ speaking（AI 说泰语）→ clerk（对方说）→ translating → review / done
+const STEPS = {
+  idle: ["未开始", "var(--gray)"],
+  connecting: ["准备中…", "#d4a800"],
+  me: ["① 轮到你：用中文说需求", "var(--blue)"],
+  thinking: ["AI 正在理解你的话…", "var(--purple)"],
+  review: ["请看一下 AI 的理解对不对", "var(--orange)"],
+  speaking: ["AI 正在用泰语对对方说", "var(--purple)"],
+  clerk: ["② 轮到对方：说泰语", "var(--teal)"],
+  translating: ["AI 正在翻译对方的话…", "var(--purple)"],
+  done: ["✅ 已完成", "var(--green)"],
+};
+let step = "idle";
+let draft = null; // {th, zh, next: "clerk"|"me"|"done"}
+let reviewFromClerk = false;
+const busy = () => step === "thinking" || step === "translating" || step === "speaking";
+
+function go(s) {
+  step = s;
+  const [text, color] = STEPS[s];
+  $("phaseText").textContent = text;
+  $("phase").style.setProperty("--c", color);
+  const live = s !== "idle" && s !== "connecting";
+  $("main").classList.toggle("hidden", live);
+  $("main").textContent = s === "connecting" ? "■ 取消" : "🎤 开始";
+  $("main").classList.toggle("stop", s === "connecting");
+  $("subRow").classList.toggle("hidden", !live);
+  $("activity").classList.toggle("hidden", !live);
+  $("typeRow").classList.toggle("hidden", s !== "me");
+  $("staffBanner").classList.toggle("hidden", s !== "clerk");
+  $("staffBanner").querySelector(".th").textContent = `🎤 พูดได้เลย${P()} ระบบจะแปลให้`;
+  $("review").classList.toggle("hidden", s !== "review");
+  $("gear").disabled = s !== "idle";
+  renderActions();
+}
+
+function btn(label, onClick, cls = "") {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.className = cls;
+  if (onClick) b.onclick = onClick; else b.disabled = true;
+  return b;
+}
+
+function renderActions() {
+  const a = $("actions");
+  a.innerHTML = "";
+  const row = (...bs) => { const r = document.createElement("div"); r.className = "row"; bs.forEach((b) => r.appendChild(b)); a.appendChild(r); };
+  switch (step) {
+    case "me":
+      row(btn("✅ 我说完了", finishMe, "primary"));
+      break;
+    case "thinking":
+    case "translating":
+      row(btn("💭 AI 正在理解…", null, "primary"));
+      break;
+    case "review":
+      if (draft?.th) row(btn("📢 发送（用泰语说）", sendDraft, "primary purple"));
+      row(btn("🎤 我重新说", () => startRecord("me")), ...(reviewFromClerk ? [btn("👂 让对方接着说", () => startRecord("clerk"))] : []));
+      break;
+    case "speaking":
+      row(btn("🔊 正在播放泰语…", null, "primary"));
+      break;
+    case "clerk":
+      row(btn("✅ 对方说完了，翻译", finishClerk, "primary teal"));
+      row(btn("🎤 我来说", () => startRecord("me")));
+      break;
+    case "done":
+      row(btn("🎤 再问别的", () => startRecord("me"), "primary"));
+      break;
+  }
+}
+
+function startRecord(who) {
+  try { currentSrc?.stop(); } catch {}
+  chunks = [];
+  go(who);
+}
+
+async function finishMe() {
+  const list = chunks; chunks = [];
+  if (!hasSpeech(list)) { addEntry("system", "没听到你说话，请再说一遍，或者在上面打字"); return; }
+  await runPlan({ wav: makeWav(list) });
+}
+
+async function sendTyped() {
+  const t = $("typed").value.trim();
+  if (!t || step !== "me") return;
+  $("typed").value = "";
+  chunks = [];
+  await runPlan({ text: t });
+}
+
+async function runPlan(input) {
+  go("thinking");
+  let r;
+  try { r = await planFromCustomer(input); }
+  catch (e) { addEntry("system", "AI 出错了：" + e.message + "，请再说一遍"); return startRecord("me"); }
+  const said = input.text || r.heard_zh;
+  if (said) { addEntry("me", said); history.push({ who: "me", zh: said }); }
+  if (!r.thai) { addEntry("system", r.understanding_zh || "没听清，请再说一遍"); return startRecord("me"); }
+  if (r.goals?.length) setGoals(r.goals);
+  showReview("🤔 AI 理解的是这样，对吗？", r.understanding_zh, { th: r.thai, zh: r.thai_zh, next: "clerk" }, false);
+}
+
+async function finishClerk() {
+  const list = chunks; chunks = [];
+  if (!hasSpeech(list)) { addEntry("system", "没录到对方的声音。请对方靠近手机再说一遍，说完再点按钮"); return; }
+  go("translating");
+  let r;
+  try {
+    const heard = await transcribeThai(makeWav(list));
+    if (!heard.text.trim() || heard.language === "none") {
+      addEntry("system", "没听清对方说了什么（可能是噪音或声音太小）。可以点上面的泰语气泡再播一遍，请对方靠近手机再说。");
+      return startRecord("clerk");
+    }
+    r = await translateStaff(heard);
+  }
+  catch (e) { addEntry("system", "翻译出错了：" + e.message); return startRecord("clerk"); }
+  addEntry("clerk", r.heard_zh || "（没听清）", r.heard_thai);
+  if (r.heard_thai) history.push({ who: "clerk", th: r.heard_thai, zh: r.heard_zh });
+
+  if (r.status === "done") {
+    $("resultText").textContent = r.summary_zh || r.note_zh;
+    $("result").classList.remove("hidden");
+    if (r.reply_thai) await speak({ th: r.reply_thai, zh: r.reply_zh, next: "done" });
+    else go("done");
+    return;
+  }
+  const title = { continue: "➡️ AI 建议接着问", need_user: "❓ 需要你确认", unclear: "⚠️ 没听清对方的话" }[r.status] || "请确认";
+  const next = r.status === "need_user" ? "me" : "clerk";
+  showReview(title, r.note_zh, { th: r.reply_thai, zh: r.reply_zh, next }, true);
+}
+
+function showReview(title, note, d, fromClerk) {
+  draft = d;
+  reviewFromClerk = fromClerk;
+  $("rvTitle").textContent = title;
+  $("rvNote").textContent = note || "";
+  $("rvDraft").classList.toggle("hidden", !d.th);
+  $("rvDraft").querySelector(".zh").textContent = d.zh || "";
+  $("rvDraft").querySelector(".th").textContent = d.th || "";
+  if (d.th) tts(d.th).catch(() => {}); // 提前生成语音，点发送时马上能播
+  go("review");
+}
+
+async function sendDraft() {
+  if (!draft?.th) return;
+  await speak(draft);
+}
+
+async function speak(d) {
+  go("speaking");
+  addEntry("ai", d.zh, d.th);
+  history.push({ who: "ai", th: d.th, zh: d.zh });
+  greeted = true;
+  try {
+    const f = await tts(d.th);
+    await playSamples(f);
+  } catch (e) {
+    addEntry("system", "朗读失败：" + e.message + "。可以点上面的泰语气泡重试，或把屏幕给对方看");
+  }
+  if (step !== "speaking") return; // 中途结束了
+  if (d.next === "done") go("done");
+  else startRecord(d.next);
+}
+
+function setGoals(list) {
+  goals = list;
+  const ol = $("goals").querySelector("ol");
+  ol.innerHTML = "";
+  for (const g of list) { const li = document.createElement("li"); li.textContent = g; ol.appendChild(li); }
+  $("goals").classList.remove("hidden");
+}
+
+// ---------- 开始 / 结束 ----------
 async function start() {
   if (!settings.passphrase.trim()) { alert("请先在右上角 ⚙︎ 设置里粘贴口令"); openSettings(); return; }
-
   // 必须在点击事件里同步创建 AudioContext，iOS 才允许出声
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   ctx.resume();
   if (navigator.audioSession) { try { navigator.audioSession.type = "play-and-record"; } catch {} }
-
   resetUi();
-  setPhase("connecting");
-
+  go("connecting");
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
@@ -408,171 +632,135 @@ async function start() {
     await ctx.audioWorklet.addModule(url);
     const src = ctx.createMediaStreamSource(stream);
     micNode = new AudioWorkletNode(ctx, "mic");
-    const sink = ctx.createGain();
-    sink.gain.value = 0;
+    const sink = ctx.createGain(); sink.gain.value = 0;
     src.connect(micNode).connect(sink).connect(ctx.destination);
+    micAnalyser = ctx.createAnalyser(); micAnalyser.fftSize = 512; src.connect(micAnalyser);
+    outBus = ctx.createGain(); outBus.connect(ctx.destination);
+    outAnalyser = ctx.createAnalyser(); outAnalyser.fftSize = 512; outBus.connect(outAnalyser);
     micNode.port.onmessage = (ev) => {
-      if (!ready) return;
-      if (settings.muteWhileSpeaking && isPlaying()) return;
-      wsSend({ realtimeInput: { audio: { data: toBase64(ev.data), mimeType: "audio/pcm;rate=16000" } } });
+      if ((step === "me" || step === "clerk") && !micMuted && !isPlaying() && chunks.length < MAX_CHUNKS) {
+        chunks.push(new Int16Array(ev.data));
+      }
     };
   } catch (err) {
     stop();
     alert("无法使用麦克风：" + err.message + "\n请在 设置 → Safari → 麦克风 中允许。");
     return;
   }
-
-  let tok;
-  try {
-    tok = await getToken();
-  } catch (err) {
-    stop();
-    alert(err.message);
-    return;
-  }
-
+  try { await getToken(); } catch (err) { stop(); alert(err.message); return; }
+  if (step !== "connecting") return;
   try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
-
-  ready = false;
-  ws = new WebSocket(`wss://${tok.location}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?access_token=` + encodeURIComponent(tok.access_token));
-  ws.onopen = () => wsSend({ setup: {
-    model: `projects/${tok.project}/locations/${tok.location}/publishers/google/models/${settings.liveModel.trim()}`,
-    generationConfig: {
-      responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: settings.maleVoice ? "Puck" : "Kore" } } },
-    },
-    systemInstruction: { parts: [{ text: systemInstruction(settings.maleVoice) }] },
-    tools: TOOLS,
-    inputAudioTranscription: {},
-    outputAudioTranscription: {},
-    realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: 800 } },
-  }});
-  ws.onmessage = async (ev) => {
-    const text = typeof ev.data === "string" ? ev.data : await ev.data.text();
-    let msg;
-    try { msg = JSON.parse(text); } catch { return; }
-    handle(msg);
-  };
-  ws.onclose = (ev) => {
-    if (phase !== "idle") {
-      const reason = ev.reason || "连接已关闭（" + ev.code + "）";
-      stop();
-      alert("会话已断开：" + reason);
-    }
-  };
-}
-
-function handle(msg) {
-  if (msg.setupComplete) {
-    ready = true;
-    setPhase("listening");
-    addEntry("system", "chinese", "已连接。请先用中文说出你想做什么，说完后把手机朝向对方即可。", true);
-  }
-  const sc = msg.serverContent;
-  if (sc) {
-    for (const p of sc.modelTurn?.parts || []) {
-      if (p.inlineData?.data) playPcm(p.inlineData.data);
-    }
-    if (sc.inputTranscription?.text) appendTranscript(sc.inputTranscription.text, true);
-    if (sc.outputTranscription?.text) { finalize(true); appendTranscript(sc.outputTranscription.text, false); }
-    if (sc.interrupted) { flushPlayback(); finalize(false); }
-    if (sc.turnComplete) { finalize(true); finalize(false); }
-  }
-  for (const call of msg.toolCall?.functionCalls || []) handleTool(call);
-  if (msg.goAway) {
-    stop();
-    alert("会话时长到上限，请重新开始");
-  }
-}
-
-function handleTool(call) {
-  finalize(false);
-  const args = call.args || {};
-  switch (call.name) {
-    case "start_conversation":
-      if (Array.isArray(args.goals)) {
-        const ol = $("goals").querySelector("ol");
-        ol.innerHTML = "";
-        for (const g of args.goals) { const li = document.createElement("li"); li.textContent = g; ol.appendChild(li); }
-        $("goals").classList.remove("hidden");
-      }
-      setPhase("talking");
-      break;
-    case "ask_user":
-      $("confirmText").textContent = args.question || "";
-      setPhase("asking");
-      break;
-    case "resume_conversation":
-      setPhase("talking");
-      break;
-    case "finish":
-      $("resultText").textContent = args.summary || "";
-      $("result").classList.remove("hidden");
-      setPhase("finished");
-      break;
-  }
-  wsSend({ toolResponse: { functionResponses: [{ id: call.id, name: call.name, response: { result: "ok" } }] } });
+  startActivityLoop();
+  addEntry("system", "请用中文说你想做什么，说完点【我说完了】。AI 会先给你看它的理解，你确认后再点【发送】。");
+  startRecord("me");
 }
 
 function stop() {
-  finalize(true);
-  finalize(false);
-  ready = false;
-  const w = ws; ws = null;
-  if (w) { w.onclose = null; try { w.close(); } catch {} }
-  flushPlayback();
+  try { currentSrc?.stop(); } catch {}
+  currentSrc = null; playEnd = 0; chunks = [];
   micNode?.disconnect(); micNode = null;
+  micAnalyser = outAnalyser = outBus = null;
+  cancelAnimationFrame(actRaf); actRaf = 0;
   stream?.getTracks().forEach((t) => t.stop()); stream = null;
   ctx?.close(); ctx = null;
   wakeLock?.release?.(); wakeLock = null;
-  setPhase("idle");
+  setMuted(false);
+  go("idle");
 }
 
 function resetUi() {
-  entries.clear(); curIn = curOut = null;
+  history = []; goals = []; greeted = false; draft = null; chunks = [];
   $("log").innerHTML = "";
   $("goals").classList.add("hidden");
   $("result").classList.add("hidden");
-  playHead = 0;
 }
 
-function sendTyped() {
-  const t = $("typed").value.trim();
-  if (!t || !ready) return;
-  finalize(true);
-  addEntry("me", "chinese", t, true);
-  wsSend({ clientContent: { turns: [{ role: "user", parts: [{ text: t }] }], turnComplete: true } });
-  $("typed").value = "";
+function setMuted(m) {
+  micMuted = m;
+  $("muteBtn").classList.toggle("on", m);
+  $("muteBtn").textContent = m ? "🎙 取消静音" : "🔇 静音";
+}
+
+// ---------- 状态条与声波动画 ----------
+let actRaf = 0;
+const levelBuf = new Float32Array(512);
+const BAR_SHAPE = [0.45, 0.7, 0.9, 1, 0.9, 0.7, 0.45];
+function rms(an) {
+  if (!an) return 0;
+  an.getFloatTimeDomainData(levelBuf);
+  let sum = 0;
+  for (let i = 0; i < levelBuf.length; i++) sum += levelBuf[i] * levelBuf[i];
+  return Math.sqrt(sum / levelBuf.length);
+}
+
+function startActivityLoop() {
+  const bars = [...$("bars").children];
+  let micS = 0, outS = 0;
+  const tick = (now) => {
+    actRaf = requestAnimationFrame(tick);
+    micS = micS * 0.6 + rms(micAnalyser) * 0.4;
+    outS = outS * 0.6 + rms(outAnalyser) * 0.4;
+    let label = "", sub = "", color = "var(--gray)", level = 0, mode = "idle";
+    if (isPlaying()) {
+      label = "🔊 正在用泰语对对方说"; sub = "这时不录音"; color = "var(--purple)"; level = outS * 9; mode = "level";
+    } else if (step === "thinking" || step === "translating") {
+      label = step === "thinking" ? "💭 AI 正在理解你的话…" : "💭 AI 正在翻译对方的话…"; color = "var(--purple)"; mode = "wave";
+    } else if ((step === "me" || step === "clerk") && micMuted) {
+      label = "🔇 已静音"; sub = "现在不录音，点「取消静音」继续"; color = "var(--orange)";
+    } else if (step === "me") {
+      label = "🎤 正在听你说（中文）"; sub = "说完点【我说完了】"; color = "var(--blue)"; level = micS * 14; mode = "level";
+    } else if (step === "clerk") {
+      label = "👂 正在听对方说（泰语）"; sub = "对方说完后点【对方说完了，翻译】"; color = "var(--teal)"; level = micS * 14; mode = "level";
+    } else if (step === "review") {
+      label = "⏸ 等你确认"; sub = "对了就点【发送】，不对就点【我重新说】"; color = "var(--orange)";
+    } else if (step === "done") {
+      label = "✅ 已完成"; sub = "还要问就点【再问别的】"; color = "var(--green)";
+    }
+    $("activity").style.setProperty("--ac", color);
+    $("actLabel").textContent = label;
+    $("actSub").textContent = sub;
+    bars.forEach((b, i) => {
+      let h;
+      if (mode === "wave") h = 8 + 14 * (0.5 + 0.5 * Math.sin(now / 160 - i * 0.7));
+      else if (mode === "idle") h = 5 + 2 * (0.5 + 0.5 * Math.sin(now / 500 - i * 0.5));
+      else h = 6 + Math.min(1, level) * 34 * BAR_SHAPE[i] * (0.75 + 0.25 * Math.random());
+      b.style.height = h.toFixed(1) + "px";
+    });
+  };
+  cancelAnimationFrame(actRaf);
+  actRaf = requestAnimationFrame(tick);
 }
 
 // ---------- 设置面板 ----------
 function openSettings() {
   $("sKey").value = settings.passphrase;
   document.querySelector(`input[name=voice][value=${settings.maleVoice ? "male" : "female"}]`).checked = true;
-  $("sMute").checked = settings.muteWhileSpeaking;
-  $("sLive").value = settings.liveModel;
-  $("sTrans").value = settings.translateModel;
+  $("sAi").value = settings.aiModel;
+  $("sTts").value = settings.ttsModel;
   $("settings").showModal();
 }
 $("saveBtn").onclick = () => {
   const newPass = $("sKey").value.trim();
   if (newPass !== settings.passphrase) tokenCache = null;
   settings.passphrase = newPass;
-  settings.maleVoice = document.querySelector("input[name=voice]:checked").value === "male";
-  settings.muteWhileSpeaking = $("sMute").checked;
-  settings.liveModel = $("sLive").value.trim() || DEFAULTS.liveModel;
-  settings.translateModel = $("sTrans").value.trim() || DEFAULTS.translateModel;
+  const male = document.querySelector("input[name=voice]:checked").value === "male";
+  if (male !== settings.maleVoice) ttsCache.clear();
+  settings.maleVoice = male;
+  settings.aiModel = $("sAi").value.trim() || DEFAULTS.aiModel;
+  settings.ttsModel = $("sTts").value.trim() || DEFAULTS.ttsModel;
   saveSettings();
   $("settings").close();
 };
-$("resetBtn").onclick = () => { $("sLive").value = DEFAULTS.liveModel; $("sTrans").value = DEFAULTS.translateModel; };
+$("resetBtn").onclick = () => { $("sAi").value = DEFAULTS.aiModel; $("sTts").value = DEFAULTS.ttsModel; };
 $("gear").onclick = openSettings;
-$("main").onclick = () => (phase === "idle" ? start() : stop());
+$("main").onclick = () => (step === "idle" ? start() : stop());
+$("endBtn").onclick = stop;
+$("muteBtn").onclick = () => setMuted(!micMuted);
 $("sendBtn").onclick = sendTyped;
 $("typed").addEventListener("keydown", (e) => { if (e.key === "Enter") sendTyped(); });
 
-setPhase("idle");
-if (!settings.passphrase) addEntry("system", "chinese", "第一次使用：先点右上角 ⚙︎ 粘贴口令。", true);
+go("idle");
+if (!settings.passphrase) addEntry("system", "第一次使用：先点右上角 ⚙︎ 粘贴口令。");
 </script>
 </body>
 </html>

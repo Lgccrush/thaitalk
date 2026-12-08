@@ -27,9 +27,10 @@
 已部署到 https://lgccrush.github.io/thaitalk/ ，用 iPhone Safari 打开后「添加到主屏幕」。
 
 - 走 **Vertex AI**，费用从 Google Cloud 账单赠金里扣，不需要 AI Studio 预付费。
-- 网页用口令向 `token-server/`（Cloud Run，asia-southeast1）换取约 30～60 分钟有效的临时 OAuth token，再直连 Vertex：
-  - 实时语音：`gemini-live-2.5-flash-native-audio`（us-central1）
-  - 字幕翻译：`gemini-3-flash-preview`（global，thinkingLevel minimal）
+- 网页用口令向 `token-server/`（Cloud Run，asia-southeast1）换取约 30～60 分钟有效的临时 OAuth token，再直连 Vertex（global）：
+  - 理解需求、听写和判断：`gemini-3-flash-preview`（thinkingLevel low；听写一步不带对话背景，防止脑补）
+  - 泰语朗读：`gemini-2.5-flash-lite-preview-tts`
+- 流程靠按钮推进：我说中文 →【我说完了】→ 看 AI 的理解 →【发送】朗读泰语 → 对方说 →【对方说完了，翻译】→ 完成 / 接着问 / 需要我确认 / 没听清。泰语气泡可点击重播。
 - token 服务使用专用服务账号 `thaitalk-token@…`，只有 `roles/aiplatform.user` 权限；口令保存在部署环境变量里，本机副本在 `~/.config/thaitalk/passphrase`。
 
 重新部署 token 服务：
