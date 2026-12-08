@@ -21,3 +21,25 @@
 | `Translator.swift` | 把泰语转写翻译成中文（只显示在屏幕上） |
 | `ConversationController.swift` | 状态机，并按泰文/中文把转写切分成字幕气泡 |
 | `ContentView.swift` / `SettingsView.swift` | 界面 |
+
+## 网页版（docs/，推荐）
+
+已部署到 https://lgccrush.github.io/thaitalk/ ，用 iPhone Safari 打开后「添加到主屏幕」。
+
+- 走 **Vertex AI**，费用从 Google Cloud 账单赠金里扣，不需要 AI Studio 预付费。
+- 网页用口令向 `token-server/`（Cloud Run，asia-southeast1）换取约 30～60 分钟有效的临时 OAuth token，再直连 Vertex：
+  - 实时语音：`gemini-live-2.5-flash-native-audio`（us-central1）
+  - 字幕翻译：`gemini-3-flash-preview`（global，thinkingLevel minimal）
+- token 服务使用专用服务账号 `thaitalk-token@…`，只有 `roles/aiplatform.user` 权限；口令保存在部署环境变量里，本机副本在 `~/.config/thaitalk/passphrase`。
+
+重新部署 token 服务：
+
+```bash
+cd token-server
+gcloud run deploy thaitalk-token --source . --project project-8e5dceea-bf9c-447e-aeb --region asia-southeast1 \
+  --service-account thaitalk-token@project-8e5dceea-bf9c-447e-aeb.iam.gserviceaccount.com \
+  --env-vars-file <含 PASSPHRASE/VERTEX_PROJECT/VERTEX_LOCATION/ALLOWED_ORIGINS 的 yaml> \
+  --allow-unauthenticated --max-instances 1 --memory 256Mi
+```
+
+原生 iOS 工程（ThaiTalk/）目前仍用 AI Studio API Key，还没改成 Vertex。
