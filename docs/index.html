@@ -51,7 +51,16 @@
   #result { background: color-mix(in srgb, var(--green) 16%, transparent); margin-bottom: 8px; white-space: pre-wrap; }
   #result h3 { color: var(--green); }
   footer { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
-  #staffBanner { margin-bottom: 10px; padding: 14px 12px; border-radius: 16px; text-align: center;
+  #staffView { flex: 1; overflow-y: auto; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  #svSay { padding: 16px 14px; border-radius: 18px; background: color-mix(in srgb, var(--purple) 12%, var(--card)); cursor: pointer; }
+  #svSay:active { transform: scale(.98); }
+  #svSay .svTh { font-size: 28px; line-height: 1.5; font-weight: 700; }
+  #svSay .svTap { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--purple); }
+  #svSay.playing { box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 45%, transparent); }
+  #staffView .svZhHead { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--sub); }
+  #staffView .svZh { padding: 10px 12px; border-radius: 12px; background: var(--card); font-size: 16px; }
+  #staffBanner .sub { font-size: 16px; color: var(--teal); font-weight: 600; margin-top: 4px; }
+  #staffBanner { padding: 14px 12px; border-radius: 16px; text-align: center;
     background: color-mix(in srgb, var(--teal) 18%, transparent); animation: glow 1.6s ease-in-out infinite; }
   #staffBanner .th { font-size: 26px; font-weight: 800; color: var(--teal); }
   #staffBanner .zh { font-size: 13px; color: var(--sub); margin-top: 2px; }
@@ -99,6 +108,13 @@
 <div id="phase"><span class="dot"></span><span id="phaseText"></span></div>
 <div id="goals" class="card hidden"><h3>AI 理解的需求</h3><ol></ol></div>
 <div id="log"></div>
+<div id="staffView" class="hidden">
+  <div id="svSay"><div class="svTh"></div><div class="svTap">🔁 แตะเพื่อฟังอีกครั้ง · 点一下再播一遍</div></div>
+  <div id="staffBanner"><div class="th"></div><div class="sub"></div></div>
+  <div class="svZhHead">⬇️ 中文（给你核对）</div>
+  <div class="svZh" id="svZhSaid"></div>
+  <div class="svZh">店员可以直接对手机说泰语，说完后你点【对方说完了，翻译】。</div>
+</div>
 <div id="review" class="card hidden">
   <h3 id="rvTitle"></h3>
   <div id="rvNote"></div>
@@ -106,7 +122,6 @@
 </div>
 <div id="result" class="card hidden"><h3>✅ 沟通结果</h3><div id="resultText"></div></div>
 <footer>
-  <div id="staffBanner" class="hidden"><div class="th"></div><div class="zh">请对方直接说泰语，说完后点下面的按钮翻译</div></div>
   <div id="activity" class="hidden">
     <div id="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div id="actText"><span id="actLabel"></span><div id="actSub"></div></div>
@@ -432,10 +447,12 @@ function addEntry(speaker, zh, th) {
 async function replay(th) {
   if (!ctx || busy()) return;
   const prev = step;
+  $("svSay").classList.add("playing");
   try {
     const f = await tts(th);
     await playSamples(f);
   } catch (e) { addEntry("system", "重播失败：" + e.message); }
+  $("svSay").classList.remove("playing");
   if (step === prev && (prev === "me" || prev === "clerk")) chunks = []; // 重播的声音不算进录音
 }
 
@@ -453,6 +470,7 @@ const STEPS = {
   done: ["✅ 已完成", "var(--green)"],
 };
 let step = "idle";
+let lastSaid = null; // AI 最近一次对店员说的话 {th, zh}
 let draft = null; // {th, zh, next: "clerk"|"me"|"done"}
 let reviewFromClerk = false;
 const busy = () => step === "thinking" || step === "translating" || step === "speaking";
@@ -469,8 +487,18 @@ function go(s) {
   $("subRow").classList.toggle("hidden", !live);
   $("activity").classList.toggle("hidden", !live);
   $("typeRow").classList.toggle("hidden", s !== "me");
-  $("staffBanner").classList.toggle("hidden", s !== "clerk");
-  $("staffBanner").querySelector(".th").textContent = `🎤 พูดได้เลย${P()} ระบบจะแปลให้`;
+  const staff = (s === "clerk" || s === "speaking") && !!lastSaid;
+  $("staffView").classList.toggle("hidden", !staff);
+  $("log").classList.toggle("hidden", staff);
+  $("goals").classList.toggle("hidden", staff || !goals.length);
+  if (staff) {
+    $("svSay").querySelector(".svTh").textContent = lastSaid.th;
+    $("svZhSaid").textContent = "AI 刚才对店员说：" + (lastSaid.zh || "");
+    $("staffBanner").classList.toggle("hidden", s !== "clerk");
+    $("staffBanner").querySelector(".th").textContent = `🎤 พูดได้เลย${P()} ระบบจะแปลให้`;
+    $("staffBanner").querySelector(".sub").textContent = `ไม่ต้องเปิดแอปแปลภาษา พูดภาษาไทยกับโทรศัพท์เครื่องนี้ได้เลย${P()}`;
+    $("staffView").scrollTop = 0;
+  }
   $("review").classList.toggle("hidden", s !== "review");
   $("gear").disabled = s !== "idle";
   renderActions();
@@ -593,6 +621,7 @@ async function sendDraft() {
 
 async function speak(d) {
   go("speaking");
+  lastSaid = { th: d.th, zh: d.zh };
   addEntry("ai", d.zh, d.th);
   history.push({ who: "ai", th: d.th, zh: d.zh });
   greeted = true;
@@ -669,7 +698,7 @@ function stop() {
 }
 
 function resetUi() {
-  history = []; goals = []; greeted = false; draft = null; chunks = [];
+  history = []; goals = []; greeted = false; draft = null; chunks = []; lastSaid = null;
   $("log").innerHTML = "";
   $("goals").classList.add("hidden");
   $("result").classList.add("hidden");
@@ -753,6 +782,7 @@ $("saveBtn").onclick = () => {
 };
 $("resetBtn").onclick = () => { $("sAi").value = DEFAULTS.aiModel; $("sTts").value = DEFAULTS.ttsModel; };
 $("gear").onclick = openSettings;
+$("svSay").onclick = () => { if (lastSaid) replay(lastSaid.th); };
 $("main").onclick = () => (step === "idle" ? start() : stop());
 $("endBtn").onclick = stop;
 $("muteBtn").onclick = () => setMuted(!micMuted);
