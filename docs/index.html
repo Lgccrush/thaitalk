@@ -51,14 +51,19 @@
   #result { background: color-mix(in srgb, var(--green) 16%, transparent); margin-bottom: 8px; white-space: pre-wrap; }
   #result h3 { color: var(--green); }
   footer { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
-  #staffView { flex: 1; overflow-y: auto; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  #staffView { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  #svBack { align-self: flex-start; border: 0; background: var(--line); color: var(--text); font-size: 16px; font-weight: 700; padding: 8px 14px; border-radius: 20px; }
+  #svMic { font-size: 44px; transition: transform 80ms linear; display: inline-block; }
+  #svDone { margin-top: auto; padding: 18px; border: 0; border-radius: 16px; font-size: 24px; font-weight: 800; color: #fff; background: var(--teal); }
+  #svDone:disabled { background: var(--line); color: var(--sub); }
   #svSay { padding: 16px 14px; border-radius: 18px; background: color-mix(in srgb, var(--purple) 12%, var(--card)); cursor: pointer; }
   #svSay:active { transform: scale(.98); }
   #svSay .svTh { font-size: 28px; line-height: 1.5; font-weight: 700; }
   #svSay .svTap { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--purple); }
   #svSay.playing { box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 45%, transparent); }
-  #staffView .svZhHead { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--sub); }
-  #staffView .svZh { padding: 10px 12px; border-radius: 12px; background: var(--card); font-size: 16px; }
+  #openStaff { width: 100%; margin-bottom: 8px; padding: 10px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700;
+    background: color-mix(in srgb, var(--teal) 15%, transparent); color: var(--teal); }
   #staffBanner .sub { font-size: 16px; color: var(--teal); font-weight: 600; margin-top: 4px; }
   #staffBanner { padding: 14px 12px; border-radius: 16px; text-align: center;
     background: color-mix(in srgb, var(--teal) 18%, transparent); animation: glow 1.6s ease-in-out infinite; }
@@ -109,11 +114,10 @@
 <div id="goals" class="card hidden"><h3>AI 理解的需求</h3><ol></ol></div>
 <div id="log"></div>
 <div id="staffView" class="hidden">
-  <div id="svSay"><div class="svTh"></div><div class="svTap">🔁 แตะเพื่อฟังอีกครั้ง · 点一下再播一遍</div></div>
-  <div id="staffBanner"><div class="th"></div><div class="sub"></div></div>
-  <div class="svZhHead">⬇️ 中文（给你核对）</div>
-  <div class="svZh" id="svZhSaid"></div>
-  <div class="svZh">店员可以直接对手机说泰语，说完后你点【对方说完了，翻译】。</div>
+  <button id="svBack">← 返回</button>
+  <div id="svSay"><div class="svTh"></div><div class="svTap">🔁 แตะเพื่อฟังอีกครั้ง</div></div>
+  <div id="staffBanner"><div id="svMic">🎤</div><div class="th"></div><div class="sub"></div></div>
+  <button id="svDone">✅ พูดจบแล้ว แตะที่นี่</button>
 </div>
 <div id="review" class="card hidden">
   <h3 id="rvTitle"></h3>
@@ -122,6 +126,7 @@
 </div>
 <div id="result" class="card hidden"><h3>✅ 沟通结果</h3><div id="resultText"></div></div>
 <footer>
+  <button id="openStaff" class="hidden">📱 切回泰文页给对方看</button>
   <div id="activity" class="hidden">
     <div id="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div id="actText"><span id="actLabel"></span><div id="actSub"></div></div>
@@ -471,6 +476,7 @@ const STEPS = {
 };
 let step = "idle";
 let lastSaid = null; // AI 最近一次对店员说的话 {th, zh}
+let staffClosed = false; // 在泰文页点了“返回”
 let draft = null; // {th, zh, next: "clerk"|"me"|"done"}
 let reviewFromClerk = false;
 const busy = () => step === "thinking" || step === "translating" || step === "speaking";
@@ -487,14 +493,16 @@ function go(s) {
   $("subRow").classList.toggle("hidden", !live);
   $("activity").classList.toggle("hidden", !live);
   $("typeRow").classList.toggle("hidden", s !== "me");
-  const staff = (s === "clerk" || s === "speaking") && !!lastSaid;
+  const staffStep = (s === "clerk" || s === "speaking") && !!lastSaid;
+  if (s === "speaking") staffClosed = false; // 每次发送后自动切到泰文页
+  const staff = staffStep && !staffClosed;
   $("staffView").classList.toggle("hidden", !staff);
-  $("log").classList.toggle("hidden", staff);
-  $("goals").classList.toggle("hidden", staff || !goals.length);
+  $("openStaff").classList.toggle("hidden", !staffStep || staff);
   if (staff) {
     $("svSay").querySelector(".svTh").textContent = lastSaid.th;
-    $("svZhSaid").textContent = "AI 刚才对店员说：" + (lastSaid.zh || "");
     $("staffBanner").classList.toggle("hidden", s !== "clerk");
+    $("svDone").disabled = s !== "clerk";
+    $("svDone").textContent = s === "clerk" ? "✅ พูดจบแล้ว แตะที่นี่" : "🔊 กำลังพูด…";
     $("staffBanner").querySelector(".th").textContent = `🎤 พูดได้เลย${P()} ระบบจะแปลให้`;
     $("staffBanner").querySelector(".sub").textContent = `ไม่ต้องเปิดแอปแปลภาษา พูดภาษาไทยกับโทรศัพท์เครื่องนี้ได้เลย${P()}`;
     $("staffView").scrollTop = 0;
@@ -745,6 +753,7 @@ function startActivityLoop() {
     } else if (step === "done") {
       label = "✅ 已完成"; sub = "还要问就点【再问别的】"; color = "var(--green)";
     }
+    $("svMic").style.transform = `scale(${(1 + Math.min(0.6, (step === "clerk" && !micMuted ? micS : 0) * 12)).toFixed(2)})`;
     $("activity").style.setProperty("--ac", color);
     $("actLabel").textContent = label;
     $("actSub").textContent = sub;
@@ -783,6 +792,9 @@ $("saveBtn").onclick = () => {
 $("resetBtn").onclick = () => { $("sAi").value = DEFAULTS.aiModel; $("sTts").value = DEFAULTS.ttsModel; };
 $("gear").onclick = openSettings;
 $("svSay").onclick = () => { if (lastSaid) replay(lastSaid.th); };
+$("svBack").onclick = () => { staffClosed = true; go(step); };
+$("openStaff").onclick = () => { staffClosed = false; go(step); };
+$("svDone").onclick = () => { if (step === "clerk") finishClerk(); };
 $("main").onclick = () => (step === "idle" ? start() : stop());
 $("endBtn").onclick = stop;
 $("muteBtn").onclick = () => setMuted(!micMuted);
