@@ -205,7 +205,9 @@ const saveSettings = () => localStorage.setItem("thaitalk.v2", JSON.stringify(se
 const scene = () => SCENES[settings.scene] || SCENES.seven;
 const FAR = () => settings.talkMode === "far";
 // 开场白：近距离=请对着手机说；正常距离=正常说话就行
-const greeting = () => scene().greet(P(), ME()) + (FAR() ? ` พูดตามปกติได้เลย${P()} ${ME()}จะแปลให้` : ` พูดภาษาไทยกับโทรศัพท์นี้ได้เลย${P()}`);
+const greeting = () => scene().greet(P(), ME()) + (FAR()
+  ? ` ไม่ต้องใช้โทรศัพท์ของคุณ${P()} คุยกับเขาตามปกติได้เลย ${ME()}ฟังอยู่และจะแปลให้${P()}`
+  : ` ไม่ต้องใช้โทรศัพท์ของคุณ${P()} พูดภาษาไทยใส่โทรศัพท์เครื่องนี้ได้เลย ${ME()}จะแปลให้${P()}`);
 const $ = (id) => document.getElementById(id);
 const P = () => (settings.maleVoice ? "ครับ" : "ค่ะ");
 const ME = () => (settings.maleVoice ? "ผม" : "ดิฉัน");
@@ -278,7 +280,7 @@ Understand what the customer wants you to say or ask the staff now, and write wh
 - heard_zh: exact Simplified Chinese transcript of what the customer said.
 - understanding_zh: 1-3 short lines in Simplified Chinese describing what you understood, so the customer can check you got it right.
 - goals: the full, updated list of the customer's goals, Simplified Chinese, one short item each.
-- thai: exactly what you will say to the staff, Thai only.${greeted ? "" : ` This is the FIRST thing said to the staff: start with ONE short greeting sentence saying you are this customer's translator and ${FAR() ? "they can just speak normally, no need to come close to the phone" : "they can just speak Thai to this phone"} (e.g. "${greeting()}"), then ask.`} Keep it as short as possible: one or two short sentences per question. Do not add anything the customer did not ask for.
+- thai: exactly what you will say to the staff, Thai only.${greeted ? "" : ` This is the FIRST thing said to the staff: start with ONE short greeting sentence saying you are this customer's translator, that they do NOT need to use their own phone, and ${FAR() ? "they can just talk to the customer normally while you listen and translate" : "they can speak Thai into THIS phone and you will translate"}. Use this greeting exactly: "${greeting()}". Then ask.`} Keep it as short as possible: one or two short sentences per question. Do not add anything the customer did not ask for.
 - thai_zh: faithful Simplified Chinese translation of "thai".
 If the audio is silent, unintelligible or not a request, set thai and thai_zh to "" and explain the problem in understanding_zh.`;
   const r = await askJSON(prompt, input.wav, {
@@ -565,7 +567,9 @@ function go(s) {
     $("staffBanner").classList.toggle("hidden", s !== "clerk");
     $("svDone").textContent = s === "clerk" ? "✅ พูดจบแล้ว แตะที่นี่" : "✋ หยุด แล้วพูดได้เลย";
     $("staffBanner").querySelector(".th").textContent = `พูดได้เลย${P()} ระบบจะแปลให้`;
-    $("staffBanner").querySelector(".sub").textContent = FAR() ? `ไม่ต้องเปิดแอปแปลภาษา ไม่ต้องเข้ามาใกล้โทรศัพท์ พูดตามปกติได้เลย${P()}` : `ไม่ต้องเปิดแอปแปลภาษา พูดภาษาไทยกับโทรศัพท์เครื่องนี้ได้เลย${P()}`;
+    $("staffBanner").querySelector(".sub").textContent = FAR()
+      ? `ไม่ต้องใช้โทรศัพท์ของคุณ ไม่ต้องเข้ามาใกล้ คุยกับเขาตามปกติได้เลย${P()} ระบบฟังอยู่และจะแปลให้`
+      : `ไม่ต้องใช้โทรศัพท์ของคุณ พูดภาษาไทยใส่โทรศัพท์เครื่องนี้ได้เลย${P()} ระบบจะแปลให้`;
     $("staffView").scrollTop = 0;
   }
   $("review").classList.toggle("hidden", s !== "review");
