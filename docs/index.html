@@ -563,8 +563,7 @@ function go(s) {
   if (staff) {
     $("svSay").querySelector(".svTh").textContent = lastSaid.th;
     $("staffBanner").classList.toggle("hidden", s !== "clerk");
-    $("svDone").disabled = s !== "clerk";
-    $("svDone").textContent = s === "clerk" ? "✅ พูดจบแล้ว แตะที่นี่" : "🔊 กำลังพูด…";
+    $("svDone").textContent = s === "clerk" ? "✅ พูดจบแล้ว แตะที่นี่" : "✋ หยุด แล้วพูดได้เลย";
     $("staffBanner").querySelector(".th").textContent = `พูดได้เลย${P()} ระบบจะแปลให้`;
     $("staffBanner").querySelector(".sub").textContent = FAR() ? `ไม่ต้องเปิดแอปแปลภาษา ไม่ต้องเข้ามาใกล้โทรศัพท์ พูดตามปกติได้เลย${P()}` : `ไม่ต้องเปิดแอปแปลภาษา พูดภาษาไทยกับโทรศัพท์เครื่องนี้ได้เลย${P()}`;
     $("staffView").scrollTop = 0;
@@ -600,7 +599,7 @@ function renderActions() {
       row(btn("🎤 我重新说", () => startRecord("me")), ...(reviewFromClerk ? [btn("👂 让对方接着说", () => startRecord("clerk"))] : []));
       break;
     case "speaking":
-      row(btn("🔊 正在播放泰语…", null, "primary"));
+      row(btn("✋ 停止播放，让对方说", interruptToClerk, "primary teal"));
       break;
     case "clerk":
       row(btn("✅ 对方说完了，翻译", finishClerk, "primary teal"));
@@ -692,20 +691,33 @@ async function sendDraft() {
   await speak(draft);
 }
 
+// 对方等不及：停掉正在播放（或还在生成）的泰语，马上听对方说
+let interrupted = false;
+function interruptToClerk() {
+  if (step !== "speaking") return;
+  interrupted = true;
+  try { currentSrc?.stop(); } catch {}
+  playEnd = 0;
+  // 语音还在生成时，直接切到听对方说；speak() 稍后看到 interrupted 就不会再播
+  startRecord("clerk");
+}
+
 async function speak(d) {
   lastSaid = { th: d.th, zh: d.zh };
   go("speaking");
   addEntry("ai", d.zh, d.th);
   history.push({ who: "ai", th: d.th, zh: d.zh });
   greeted = true;
+  interrupted = false;
   try {
     const f = await tts(d.th);
-    await playSamples(f);
+    if (!interrupted && step === "speaking") await playSamples(f);
   } catch (e) {
     addEntry("system", "朗读失败：" + e.message + "。可以点上面的泰语气泡重试，或把屏幕给对方看");
   }
   if (step !== "speaking") return; // 中途结束了
-  if (d.next === "done") go("done");
+  if (interrupted) return;
+  else if (d.next === "done") go("done");
   else startRecord(d.next);
 }
 
@@ -888,7 +900,7 @@ $("gear").onclick = openSettings;
 $("svSay").onclick = () => { if (lastSaid) replay(lastSaid.th); };
 $("svBack").onclick = () => { staffClosed = true; go(step); };
 $("openStaff").onclick = () => { staffClosed = false; go(step); };
-$("svDone").onclick = () => { if (step === "clerk") finishClerk(); };
+$("svDone").onclick = () => { if (step === "clerk") finishClerk(); else if (step === "speaking") interruptToClerk(); };
 $("main").onclick = () => (step === "idle" ? start() : stop());
 $("endBtn").onclick = stop;
 $("muteBtn").onclick = () => setMuted(!micMuted);
