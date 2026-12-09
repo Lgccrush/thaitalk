@@ -26,6 +26,10 @@
   header { display: flex; align-items: center; padding: 10px 16px; }
   header h1 { flex: 1; margin: 0; font-size: 18px; text-align: center; }
   header button { width: 36px; font-size: 20px; background: none; border: 0; color: var(--blue); }
+  #scenes { display: flex; gap: 6px; padding: 4px 16px 8px; overflow-x: auto; }
+  #scenes button { flex: 1 0 auto; padding: 7px 10px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  #scenes button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  #scenes button:disabled:not(.on) { opacity: .4; }
   #phase { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 15px; font-weight: 700;
     background: color-mix(in srgb, var(--c) 14%, transparent); }
   #phase .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
@@ -110,6 +114,7 @@
   <h1>泰语代聊</h1>
   <button id="gear" aria-label="设置">⚙︎</button>
 </header>
+<div id="scenes"></div>
 <div id="phase"><span class="dot"></span><span id="phaseText"></span></div>
 <div id="goals" class="card hidden"><h3>AI 理解的需求</h3><ol></ol></div>
 <div id="log"></div>
@@ -168,9 +173,32 @@
 
 // ---------- 设置 ----------
 const TOKEN_URL = "https://thaitalk-token-199719516837.asia-southeast1.run.app/token";
-const DEFAULTS = { passphrase: "", maleVoice: true, aiModel: "gemini-3-flash-preview", ttsModel: "gemini-2.5-flash-lite-preview-tts" };
+const SCENES = {
+  hotel: {
+    icon: "🏨", name: "酒店前台",
+    desc: "The user is a hotel GUEST talking to the HOTEL FRONT DESK staff. Typical topics: check-in / check-out time, late check-out, changing rooms, extra towels / water / pillows, room problems (air-con, hot water), luggage storage, Wi-Fi, breakfast time, laundry, deposits, invoices, calling a taxi, directions.",
+    greet: (p, me) => `สวัสดี${p} ${me}เป็นล่ามของแขกท่านนี้ พูดภาษาไทยกับโทรศัพท์นี้ได้เลย${p}`,
+  },
+  seven: {
+    icon: "🏪", name: "7-11",
+    desc: "The user is a SHOPPER at a 7-Eleven / convenience store talking to the CASHIER or shop staff. Typical topics: paying with Alipay / WeChat Pay / card / cash, heating food in the microwave, toasting sandwiches, bags, chopsticks / spoons, finding a product, phone SIM top-up, ATM, receipts.",
+    greet: (p, me) => `สวัสดี${p} ${me}เป็นล่ามของลูกค้าท่านนี้ พูดภาษาไทยกับโทรศัพท์นี้ได้เลย${p}`,
+  },
+  restaurant: {
+    icon: "🍜", name: "餐馆",
+    desc: "The user is a DINER in a restaurant talking to the WAITER / WAITRESS. Typical topics: menu recommendations, ordering, spice level (no spicy / a little spicy), allergies and ingredients, tissues, water / ice, extra bowls or cutlery, how long the food takes, the bill, paying by Alipay / card, takeaway.",
+    greet: (p, me) => `สวัสดี${p} ${me}เป็นล่ามของลูกค้าท่านนี้ พูดภาษาไทยกับโทรศัพท์นี้ได้เลย${p}`,
+  },
+  colleague: {
+    icon: "💼", name: "泰国同事",
+    desc: "The user is a Chinese employee talking to a THAI COLLEAGUE at work (warehouse / logistics / IT system project). Topics are about work: tasks, schedules, meetings, system problems, data, orders, operations, testing. Use polite but friendly workplace Thai. Common work terms (system, WMS, SKU, order, report, meeting) may stay in English. In this scene 'STAFF' means the Thai colleague and 'CUSTOMER' means the user.",
+    greet: (p, me) => `สวัสดี${p} ${me}เป็นล่ามช่วยแปลให้เพื่อนร่วมงานชาวจีน พูดภาษาไทยกับโทรศัพท์นี้ได้เลย${p}`,
+  },
+};
+const DEFAULTS = { scene: "seven", passphrase: "", maleVoice: true, aiModel: "gemini-3-flash-preview", ttsModel: "gemini-2.5-flash-lite-preview-tts" };
 const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("thaitalk.v2") || "{}"));
 const saveSettings = () => localStorage.setItem("thaitalk.v2", JSON.stringify(settings));
+const scene = () => SCENES[settings.scene] || SCENES.seven;
 const $ = (id) => document.getElementById(id);
 const P = () => (settings.maleVoice ? "ครับ" : "ค่ะ");
 const ME = () => (settings.maleVoice ? "ผม" : "ดิฉัน");
@@ -222,7 +250,9 @@ function historyText() {
 }
 
 function context() {
-  return `You are the interpreter in a face-to-face conversation in Thailand. The CUSTOMER speaks Mandarin Chinese. The STAFF (e.g. a 7-Eleven clerk, waiter, driver) speaks Thai. You speak Thai to the staff on behalf of the customer. The phone is held between them.
+  return `You are the interpreter in a face-to-face conversation in Thailand. The CUSTOMER (the user) speaks Mandarin Chinese. The STAFF (the other person) speaks Thai. You speak Thai to the staff on behalf of the customer. The phone is held between them.
+SCENE: ${scene().desc}
+Use this scene to interpret short or vague requests (e.g. "can I pay with Alipay" at 7-Eleven, "tissues" at a restaurant) and to understand the staff's replies, but never invent facts the user or staff did not say.
 When writing Thai, be polite, short and natural spoken Thai, refer to yourself as "${ME()}" and end sentences with "${P()}". Brand names like Alipay may stay in Latin letters.
 
 CONVERSATION SO FAR:
@@ -241,7 +271,7 @@ Understand what the customer wants you to say or ask the staff now, and write wh
 - heard_zh: exact Simplified Chinese transcript of what the customer said.
 - understanding_zh: 1-3 short lines in Simplified Chinese describing what you understood, so the customer can check you got it right.
 - goals: the full, updated list of the customer's goals, Simplified Chinese, one short item each.
-- thai: exactly what you will say to the staff, Thai only.${greeted ? "" : ` This is the FIRST thing said to the staff: start with ONE short greeting sentence saying you are this customer's translator and they can just speak Thai to this phone (e.g. "สวัสดี${P()} ${ME()}เป็นล่ามของลูกค้า พูดภาษาไทยกับโทรศัพท์นี้ได้เลย${P()}"), then ask.`} Keep it as short as possible: one or two short sentences per question. Do not add anything the customer did not ask for.
+- thai: exactly what you will say to the staff, Thai only.${greeted ? "" : ` This is the FIRST thing said to the staff: start with ONE short greeting sentence saying you are this customer's translator and they can just speak Thai to this phone (e.g. "${scene().greet(P(), ME())}"), then ask.`} Keep it as short as possible: one or two short sentences per question. Do not add anything the customer did not ask for.
 - thai_zh: faithful Simplified Chinese translation of "thai".
 If the audio is silent, unintelligible or not a request, set thai and thai_zh to "" and explain the problem in understanding_zh.`;
   const r = await askJSON(prompt, input.wav, {
@@ -510,6 +540,7 @@ function go(s) {
   $("review").classList.toggle("hidden", s !== "review");
   $("gear").disabled = s !== "idle";
   renderActions();
+  renderScenes();
 }
 
 function btn(label, onClick, cls = "") {
@@ -688,7 +719,7 @@ async function start() {
   if (step !== "connecting") return;
   try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
   startActivityLoop();
-  addEntry("system", "请用中文说你想做什么，说完点【我说完了】。AI 会先给你看它的理解，你确认后再点【发送】。");
+  addEntry("system", `场景：${scene().icon} ${scene().name}。请用中文说你想做什么，说完点【我说完了】。AI 会先给你看它的理解，你确认后再点【发送】。`);
   startRecord("me");
 }
 
@@ -790,6 +821,22 @@ $("saveBtn").onclick = () => {
   $("settings").close();
 };
 $("resetBtn").onclick = () => { $("sAi").value = DEFAULTS.aiModel; $("sTts").value = DEFAULTS.ttsModel; };
+function renderScenes() {
+  const box = $("scenes");
+  box.innerHTML = "";
+  const locked = !(step === "idle" || step === "done" || (step === "me" && !history.length));
+  for (const [key, sc] of Object.entries(SCENES)) {
+    const b = document.createElement("button");
+    b.textContent = sc.icon + " " + sc.name;
+    b.classList.toggle("on", key === settings.scene);
+    b.disabled = locked;
+    b.onclick = () => {
+      settings.scene = key; saveSettings(); renderScenes();
+      if (step !== "idle") addEntry("system", `已切换场景：${sc.icon} ${sc.name}`);
+    };
+    box.appendChild(b);
+  }
+}
 $("gear").onclick = openSettings;
 $("svSay").onclick = () => { if (lastSaid) replay(lastSaid.th); };
 $("svBack").onclick = () => { staffClosed = true; go(step); };
